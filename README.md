@@ -1,8 +1,8 @@
-# Renkai Bootloader Suite — Infinix Note 40 Pro+ 5G (X6851B)
+# Fenrir Bootloader Suite — Infinix Note 40 Pro+ 5G (X6851B)
 
 A Little Kernel (LK) patchset and recovery tooling for the **Infinix Note 40 Pro+ 5G (`X6851B`)** running **Android 15 (XOS 15.1.2)** on the **MediaTek Dimensity 7020 (`MT6855`)** architecture.
 
-This port adapts the Renkai / Fenrir bootloader engine to bypass verification policies, spoof verified boot state to green, emulate hardware lock state to userspace, and unrestrict fastboot operations while allowing custom kernels, recoveries, and ported ROMs to pass hardware-backed integrity checks.
+This port adapts the Fenrir bootloader engine to bypass verification policies, spoof verified boot state to green, emulate hardware lock state to userspace, and unrestrict fastboot operations while allowing custom kernels, recoveries, and ported ROMs to pass hardware-backed integrity checks.
 
 ---
 
@@ -52,7 +52,7 @@ This port adapts the Renkai / Fenrir bootloader engine to bypass verification po
 
 ### Option 1: Multi-Platform Flashable ZIP (Recommended)
 
-Download `Infinix-Note-40-Pro-5G-X6851B-Fenrir-X6851B-Flashable.zip` from [Releases](https://github.com/MBuTT3178/Renkai-X6851B/releases).
+Download `Infinix-Note-40-Pro-5G-X6851B-Fenrir-X6851B-Flashable.zip` from [Releases](https://github.com/MBuTT3178/Fenrir-X6851B/releases).
 
 - **In Custom Recovery (OrangeFox / TWRP):**
   Transfer the ZIP to your phone and flash it directly in recovery.

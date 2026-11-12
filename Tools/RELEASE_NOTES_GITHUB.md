@@ -1,6 +1,6 @@
-## Renkai Bootloader Suite v1.0 — Infinix Note 40 Pro+ 5G (X6851B)
+## Fenrir Bootloader Suite v1.0 — Infinix Note 40 Pro+ 5G (X6851B)
 
-Initial release of the Renkai / Fenrir bootloader port for the **Infinix Note 40 Pro+ 5G (`X6851B`)** on **Android 15 (XOS 15.1.2, tested on build `15.1.2.155`)** powered by the **MediaTek Dimensity 7020 (`MT6855`)**.
+Initial release of the Fenrir bootloader port for the **Infinix Note 40 Pro+ 5G (`X6851B`)** on **Android 15 (XOS 15.1.2, tested on build `15.1.2.155`)** powered by the **MediaTek Dimensity 7020 (`MT6855`)**.
 
 ### Features
 

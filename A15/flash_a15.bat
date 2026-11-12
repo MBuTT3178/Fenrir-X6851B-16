@@ -1,6 +1,6 @@
 @echo off
 echo ========================================================
-echo  Renkai Bootloader Flash - Infinix Note 40 Pro+ 5G (X6851B)
+echo  Fenrir Bootloader Flash - Infinix Note 40 Pro+ 5G (X6851B)
 echo  Platform: MediaTek Dimensity 7020 (MT6855)
 echo ========================================================
 echo.

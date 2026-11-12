@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Renkai / Fenrir Bootloader Builder - Infinix Note 40 Pro+ 5G (X6851B)
-Platform: MediaTek Dimensity 7020 (MT6855) | Android 15 (XOS 15)
+Fenrir Bootloader Builder - Infinix Note 40 Pro+ 5G (X6851B)
+Platform: MediaTek Dimensity 7020 (MT6855) | Android 15 (XOS 15.1.2)
 
 Credits:
 - Sheikh Mehraan (https://github.com/sheikhmehraann/Renkai-X6871)
@@ -34,7 +34,7 @@ def sha256_file(path: Path) -> str:
 
 def main():
     print("=" * 72)
-    print("  RENKAI BOOTLOADER BUILDER - INFINIX NOTE 40 PRO+ 5G (X6851B)")
+    print("  FENRIR BOOTLOADER BUILDER - INFINIX NOTE 40 PRO+ 5G (X6851B)")
     print("  Platform: MediaTek Dimensity 7020 (MT6855) | Android 15")
     print("=" * 72)
 
