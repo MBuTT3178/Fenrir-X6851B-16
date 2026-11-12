@@ -50,7 +50,19 @@ This port adapts the Renkai / Fenrir bootloader engine to bypass verification po
 > [!IMPORTANT]
 > **Format Data Required:** Lock state emulation alters key derivation in hardware Keymaster. If migrating from an unlocked bootloader, format userdata in recovery (`Wipe -> Format Data -> type 'yes'`) before booting system.
 
-### Option 1: Fastboot (PC)
+### Option 1: Multi-Platform Flashable ZIP (Recommended)
+
+Download `Infinix-Note-40-Pro-5G-X6851B-Fenrir-X6851B-Flashable.zip` from [Releases](https://github.com/MBuTT3178/Renkai-X6851B/releases).
+
+- **In Custom Recovery (OrangeFox / TWRP):**
+  Transfer the ZIP to your phone and flash it directly in recovery.
+- **In Fastboot (PC / Termux):**
+  Extract the ZIP and run the bundled flash script:
+  - **Windows:** `flash_windows.bat`
+  - **Linux / macOS:** `bash flash_linux.sh`
+  - **Termux (Android-to-Android):** `bash flash_termux.sh`
+
+### Option 2: Fastboot Scripts (Repository Clone)
 
 1. Reboot the device into Fastboot mode (Power off, hold `Power + Volume Down`).
 2. Navigate to the `A15` directory.
@@ -63,7 +75,7 @@ This port adapts the Renkai / Fenrir bootloader engine to bypass verification po
    ```
 5. In recovery, format data and reboot to system.
 
-### Option 2: Manual Terminal Commands
+### Option 3: Manual Terminal Commands
 
 ```bash
 fastboot flash lk_a A15/lk-patched.img
