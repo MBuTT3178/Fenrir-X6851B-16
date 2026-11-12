@@ -12,8 +12,17 @@ This port adapts the Renkai / Fenrir bootloader engine to bypass verification po
 - **Model Number:** `X6851B`
 - **SoC:** MediaTek Dimensity 7020 (`MT6855`)
 - **OS Base:** Android 15 / XOS 15.1.2
+- **Tested Build:** `15.1.2.155` (Confirmed Working)
 - **Container Structure:** Multi-partition MediaTek GFH (`lk`, `bl2_ext`, `aee`)
 - **Signing Mode:** `CertBypass.OVERRIDE`
+
+---
+
+## Supported Firmware Builds
+
+| Android Version | OS Base | Target Build Number | Status |
+|---|---|---|---|
+| Android 15 | XOS 15.1.2 | `15.1.2.155` | Tested and Working |
 
 ---
 
