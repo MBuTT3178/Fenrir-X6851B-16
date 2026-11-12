@@ -96,7 +96,6 @@ py -3 Tools/verify.py
 
 - **[Sheikh Mehraan](https://github.com/sheikhmehraann):** Author of [Renkai-X6871](https://github.com/sheikhmehraann/Renkai-X6871) and [Fenrir-X6871](https://github.com/sheikhmehraann/Fenrir-X6871) for Infinix GT 20 Pro, architecture design, and technical guidance.
 - **[R0rt1z2](https://github.com/R0rt1z2):** Upstream [Fenrir](https://github.com/R0rt1z2/fenrir) and [liblk](https://github.com/R0rt1z2/liblk) research, GFH parser implementation, and certificate bypass methodology.
-- **[ramabondanp](https://github.com/ramabondanp):** Testing and Dimensity platform contributions.
 - **MBuTT3178:** Port, patch adaptation, testing, and maintenance for Infinix Note 40 Pro+ 5G (`X6851B`).
 
 ---
