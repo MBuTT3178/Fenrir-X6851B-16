@@ -19,6 +19,7 @@ echo  LK flashed to both slots (lk_a and lk_b)!
 echo  - VBMeta must be enabled (do not flash a disabled vbmeta).
 echo  - Fastboot access on A16: adb reboot bootloader or
 echo    Recovery -^> Reboot to bootloader.
+echo  - Vol Down fastboot: hold Power + Volume Down from off.
 echo ========================================================
 pause
 exit /b 0

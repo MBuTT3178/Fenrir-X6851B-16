@@ -33,15 +33,17 @@ This port adapts the Fenrir bootloader engine to bypass verification policies, s
 
 Ported from [Fenrir-X6871-A16](https://github.com/sheikhmehraann/Fenrir-X6871-A16) (`lk` partition only; `bl2_ext` and other partitions untouched):
 
-1. **Stage 1 Fastboot Hook (`lk+0x002800`, hooked at `lk+0x0119C0`):**
+1. **Volume Down Direct-to-Fastboot (`lk+0x00EB14`):**
+   Hooks the Volume Down (`detect_key(1)`) branch inside `boot_mode_check()` to force boot mode `0x63`, so holding `Power + Volume Down` from power-off enters fastboot directly (bypassing factory test screens), mirroring A15 behavior.
+2. **Stage 1 Fastboot Hook (`lk+0x002800`, hooked at `lk+0x0119C0`):**
    Hooks `boot_mode == 0x63` directly into fastboot init/handler without modifying `bl2_ext`.
-2. **Lock, Secure Boot & Verified Boot State Spoofing:**
+3. **Lock, Secure Boot & Verified Boot State Spoofing:**
    Spoofs `get_lock_state()` -> `4` (`LKS_LOCKED`), `spoof_lock_state`, `spoof_sboot_state` (`0x22`), `bypass_security_control`, `dont_relock_seccfg`, `set_verified_boot_state` -> `GREEN`, `set_avb_boot_state` -> `GREEN`, and `get_avb_boot_state` -> `0`.
-3. **TEE Root of Trust & Cmdline Public Key Digest:**
+4. **TEE Root of Trust & Cmdline Public Key Digest:**
    Injects the stock `X6851B` A16 OEM `vbmeta` public key SHA-256 (`6fdb7dd22bf87c9deeb627b7ea71d39aebf69854779b795344cc9358bd25af2b`) into TEE SMC `0xC2000120` and `androidboot.vbmeta.public_key_digest`, plus `androidboot.vbmeta.device_state=locked`, `androidboot.verifiedbootstate=green`, and `androidboot.veritymode=enforcing` (`ignore_corruption`).
-4. **AVB Verification Bypass & Warning Screen Neutralization:**
+5. **AVB Verification Bypass & Warning Screen Neutralization:**
    Enables `ALLOW_VERIFICATION_ERROR`, forces `validate_vbmeta_public_key` trusted, skips `avb_slot_verify` / MediaTek cert verification halts and `img_auth_required` checks, forces AVB cmdline emission, and disables the Orange/Yellow/Red AVB warning screen (`0x05F054`).
-5. **Watchdog, Kernel UART & `cert2` Override:**
+6. **Watchdog, Kernel UART & `cert2` Override:**
    Disables AP watchdog (`disable_ap_watchdog`, `disable_ap_watchdog_doe`), sets `mtk_printk_ctrl.disable_uart=0`, and re-signs `lk` via `CertBypass.OVERRIDE`.
 
 > [!IMPORTANT]
@@ -87,7 +89,7 @@ Download `Infinix-Note-40-Pro-5G-X6851B-Fenrir-X6851B-Flashable.zip` from [Relea
 
 - **Android 16 (`A16/`):**
   1. **VBMeta must be enabled** (`Flags: 0`) — do not flash a disabled `vbmeta`.
-  2. Reboot into Fastboot mode (`adb reboot bootloader`, or hold `Power + Volume Up` to enter Stock Recovery -> `Reboot to bootloader`; `Power + Volume Down` does not trigger fastboot on A16).
+  2. Reboot into Fastboot mode: run `adb reboot bootloader`, or on stock LK hold `Power + Volume Up` to enter Stock Recovery -> `Reboot to bootloader`. Once this Fenrir LK is flashed, holding `Power + Volume Down` from power-off enters Fastboot directly.
   3. Navigate to `A16/` and run `flash_a16.bat` (Windows) or `bash flash_a16.sh` (Linux/macOS), or manually from the repo root:
      ```bash
      fastboot flash lk_a A16/lk-patched.img

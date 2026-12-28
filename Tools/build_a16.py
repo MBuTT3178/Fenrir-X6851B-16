@@ -65,6 +65,12 @@ def sha256_file(path: Path) -> str:
 
 
 PATCHES = [
+    # Volume Down (detect_key index 1) inside boot_mode_check() -> force boot mode 0x63 (fastboot),
+    # mirroring A15 patch #4 (same branch encoding at lk+0x00EB14).
+    ("vol_down_fastboot",
+     "05 e2 01 94 40 04 00 36",
+     "fb ff ff 17 1f 20 03 d5",
+     MatchMode.FIRST),
     ("spoof_sboot_state",
      "fd 7b be a9 f3 0b 00 f9 fd 03 00 91 f3 03 00 aa 20 00 80 52",
      "48 04 80 52 08 00 00 b9 00 00 80 52 c0 03 5f d6 1f 20 03 d5",
@@ -190,7 +196,7 @@ def main():
     data[PIVOT_OFF:PIVOT_OFF + 4] = PIVOT_BL
     print(f"[+] Stage 1 payload installed at lk+0x{STAGE1_OFF:06X}, hooked at lk+0x{PIVOT_OFF:06X}")
 
-    # 2. Apply all 24 lk patches
+    # 2. Apply all 25 lk patches
     for idx_p, (name, pat_hex, repl_hex, mode) in enumerate(PATCHES, 1):
         pat = h2b(pat_hex)
         repl = h2b(repl_hex)

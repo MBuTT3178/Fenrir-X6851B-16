@@ -15,7 +15,7 @@ from liblk.image import LkImage
 
 STOCK_PATH = REPO_DIR / "A16" / "lk-stock-backup.img"
 PATCHED_PATH = REPO_DIR / "A16" / "lk-patched.img"
-EXPECTED_SHA256 = "fb00a7a1e852fcacad37626c76e5bae1436140172dd29ffb7786d817c2c7b8d0"
+EXPECTED_SHA256 = "9bdf66e469af8f226e5b61b460b4d07449c3aeb0e70e5146896dbe061f7dfe95"
 
 
 def main():
@@ -43,6 +43,10 @@ def main():
     assert lk_data[0x119C0:0x119C4] == bytes.fromhex("90c3ff97"), "Stage 1 pivot BL missing"
     assert lk_data[0x2800:0x2804] == bytes.fromhex("002f91d2"), "Stage 1 payload missing"
     print("[+] Stage 1 Hook & Payload: PASS")
+
+    assert stock.partitions["lk"].data[0xEB14:0xEB1C] == bytes.fromhex("05e2019440040036"), "Unexpected stock Vol Down branch"
+    assert lk_data[0xEB14:0xEB1C] == bytes.fromhex("fbffff171f2003d5"), "Vol Down -> Fastboot patch missing"
+    print("[+] Volume Down -> Fastboot Patch: PASS")
 
     assert img.partitions["lk"].cert2.data[0] == 0xA0, "lk cert2 override block missing"
     print("[+] Cert2 Override (lk): PASS")
