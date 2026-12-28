@@ -1,6 +1,6 @@
 # Fenrir Bootloader Suite — Infinix Note 40 Pro+ 5G (X6851B)
 
-A Little Kernel (LK) patchset and recovery tooling for the **Infinix Note 40 Pro+ 5G (`X6851B`)** running **Android 15 (XOS 15.1.2)** on the **MediaTek Dimensity 7020 (`MT6855`)** architecture.
+A Little Kernel (LK) patchset and recovery tooling for the **Infinix Note 40 Pro+ 5G (`X6851B`)** running **Android 15 (XOS 15.1.2)** and **Android 16 (XOS 16.3.0)** on the **MediaTek Dimensity 7020 (`MT6855`)** architecture.
 
 This port adapts the Fenrir bootloader engine to bypass verification policies, spoof verified boot state to green, emulate hardware lock state to userspace, and unrestrict fastboot operations while allowing custom kernels, recoveries, and ported ROMs to pass hardware-backed integrity checks.
 
@@ -11,8 +11,8 @@ This port adapts the Fenrir bootloader engine to bypass verification policies, s
 - **Device:** Infinix Note 40 Pro+ 5G
 - **Model Number:** `X6851B`
 - **SoC:** MediaTek Dimensity 7020 (`MT6855`)
-- **OS Base:** Android 15 / XOS 15.1.2
-- **Tested Build:** `15.1.2.155` (Confirmed Working)
+- **OS Base:** Android 15 (XOS 15.1.2) & Android 16 (XOS 16.3.0)
+- **Tested Builds:** `15.1.2.155` (A15), `16.3.0.130SP09` (A16) — Confirmed Working
 - **Container Structure:** Multi-partition MediaTek GFH (`lk`, `bl2_ext`, `aee`)
 - **Signing Mode:** `CertBypass.OVERRIDE`
 
@@ -23,10 +23,31 @@ This port adapts the Fenrir bootloader engine to bypass verification policies, s
 | Android Version | OS Base | Target Build Number | Status |
 |---|---|---|---|
 | Android 15 | XOS 15.1.2 | `15.1.2.155` | Tested and Working |
+| Android 16 | XOS 16.3.0 | `16.3.0.130SP09` | Tested and Working |
 
 ---
 
 ## Applied Binary Patches
+
+### Android 16 (`16.3.0.130SP09` — `A16/lk-patched.img`)
+
+Ported from [Fenrir-X6871-A16](https://github.com/sheikhmehraann/Fenrir-X6871-A16) (`lk` partition only; `bl2_ext` and other partitions untouched):
+
+1. **Stage 1 Fastboot Hook (`lk+0x002800`, hooked at `lk+0x0119C0`):**
+   Hooks `boot_mode == 0x63` directly into fastboot init/handler without modifying `bl2_ext`.
+2. **Lock, Secure Boot & Verified Boot State Spoofing:**
+   Spoofs `get_lock_state()` -> `4` (`LKS_LOCKED`), `spoof_lock_state`, `spoof_sboot_state` (`0x22`), `bypass_security_control`, `dont_relock_seccfg`, `set_verified_boot_state` -> `GREEN`, `set_avb_boot_state` -> `GREEN`, and `get_avb_boot_state` -> `0`.
+3. **TEE Root of Trust & Cmdline Public Key Digest:**
+   Injects the stock `X6851B` A16 OEM `vbmeta` public key SHA-256 (`6fdb7dd22bf87c9deeb627b7ea71d39aebf69854779b795344cc9358bd25af2b`) into TEE SMC `0xC2000120` and `androidboot.vbmeta.public_key_digest`, plus `androidboot.vbmeta.device_state=locked`, `androidboot.verifiedbootstate=green`, and `androidboot.veritymode=enforcing` (`ignore_corruption`).
+4. **AVB Verification Bypass & Warning Screen Neutralization:**
+   Enables `ALLOW_VERIFICATION_ERROR`, forces `validate_vbmeta_public_key` trusted, skips `avb_slot_verify` / MediaTek cert verification halts and `img_auth_required` checks, forces AVB cmdline emission, and disables the Orange/Yellow/Red AVB warning screen (`0x05F054`).
+5. **Watchdog, Kernel UART & `cert2` Override:**
+   Disables AP watchdog (`disable_ap_watchdog`, `disable_ap_watchdog_doe`), sets `mtk_printk_ctrl.disable_uart=0`, and re-signs `lk` via `CertBypass.OVERRIDE`.
+
+> [!NOTE]
+> On stock `X6851B-16.3.0.130SP09` `super` partitions (including with a KernelSU-patched `boot.img`), keep **`A16/vbmeta-stock-backup.img`** (`Flags: 0`, `Rollback Index: 5`) rather than a `Flags: 2` (`VERIFICATION_DISABLED`) `vbmeta`, which stalls Android 16 `first_stage_init` at the boot logo.
+
+### Android 15 (`15.1.2.155` — `A15/lk-patched.img`)
 
 1. **Verified Boot State Spoofing (`lk`):**
    Patches the boot state writer routine from `STR W0` to `STR WZR`, enforcing `androidboot.verifiedbootstate=green` and eliminating the 5-second unlocked boot warning.
@@ -64,18 +85,29 @@ Download `Infinix-Note-40-Pro-5G-X6851B-Fenrir-X6851B-Flashable.zip` from [Relea
 
 ### Option 2: Fastboot Scripts (Repository Clone)
 
-1. Reboot the device into Fastboot mode (Power off, hold `Power + Volume Down`).
-2. Navigate to the `A15` directory.
-3. Run the automated script:
-   - **Windows:** `flash_a15.bat`
-   - **Linux / macOS:** `bash flash_a15.sh`
-4. Reboot into recovery:
-   ```bash
-   fastboot reboot recovery
-   ```
-5. In recovery, format data and reboot to system.
+- **Android 16 (`A16/`):**
+  1. Reboot into Fastboot mode (`adb reboot bootloader`, or hold `Power + Volume Up` to enter Stock Recovery -> `Reboot to bootloader`; `Power + Volume Down` does not trigger fastboot on A16).
+  2. Navigate to `A16/` and run `flash_a16.bat` (Windows) or `bash flash_a16.sh` (Linux/macOS), or manually:
+     ```bash
+     fastboot flash vbmeta_a A16/vbmeta-stock-backup.img
+     fastboot flash vbmeta_b A16/vbmeta-stock-backup.img
+     fastboot flash lk_a A16/lk-patched.img
+     fastboot flash lk_b A16/lk-patched.img
+     fastboot reboot
+     ```
+- **Android 15 (`A15/`):**
+  1. Reboot the device into Fastboot mode (Power off, hold `Power + Volume Down`).
+  2. Navigate to the `A15` directory.
+  3. Run the automated script:
+     - **Windows:** `flash_a15.bat`
+     - **Linux / macOS:** `bash flash_a15.sh`
+  4. Reboot into recovery:
+     ```bash
+     fastboot reboot recovery
+     ```
+  5. In recovery, format data and reboot to system.
 
-### Option 3: Manual Terminal Commands
+### Option 3: Manual Terminal Commands (A15)
 
 ```bash
 fastboot flash lk_a A15/lk-patched.img
@@ -104,10 +136,12 @@ Requirements: Python 3.8+ with `lz4` and `pyasn1`.
 ```bash
 pip install lz4 pyasn1
 
-# Build patched LK binary
-py -3 Tools/build_a15.py
+# Build & verify Android 16 (16.3.0.130SP09)
+py -3 Tools/build_a16.py
+py -3 Tools/verify_a16.py
 
-# Run structural and opcode verification tests
+# Build & verify Android 15 (15.1.2.155)
+py -3 Tools/build_a15.py
 py -3 Tools/verify.py
 ```
 
