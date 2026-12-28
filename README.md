@@ -44,8 +44,8 @@ Ported from [Fenrir-X6871-A16](https://github.com/sheikhmehraann/Fenrir-X6871-A1
 5. **Watchdog, Kernel UART & `cert2` Override:**
    Disables AP watchdog (`disable_ap_watchdog`, `disable_ap_watchdog_doe`), sets `mtk_printk_ctrl.disable_uart=0`, and re-signs `lk` via `CertBypass.OVERRIDE`.
 
-> [!NOTE]
-> On stock `X6851B-16.3.0.130SP09` `super` partitions (including with a KernelSU-patched `boot.img`), keep **`A16/vbmeta-stock-backup.img`** (`Flags: 0`, `Rollback Index: 5`) rather than a `Flags: 2` (`VERIFICATION_DISABLED`) `vbmeta`, which stalls Android 16 `first_stage_init` at the boot logo.
+> [!IMPORTANT]
+> **Android 16 requires `vbmeta` to be enabled** (`Flags: 0`). Do not flash a `Flags: 2` (`VERIFICATION_DISABLED`) `vbmeta` — it stalls Android 16 `first_stage_init` at the boot logo.
 
 ### Android 15 (`15.1.2.155` — `A15/lk-patched.img`)
 
@@ -86,11 +86,10 @@ Download `Infinix-Note-40-Pro-5G-X6851B-Fenrir-X6851B-Flashable.zip` from [Relea
 ### Option 2: Fastboot Scripts (Repository Clone)
 
 - **Android 16 (`A16/`):**
-  1. Reboot into Fastboot mode (`adb reboot bootloader`, or hold `Power + Volume Up` to enter Stock Recovery -> `Reboot to bootloader`; `Power + Volume Down` does not trigger fastboot on A16).
-  2. Navigate to `A16/` and run `flash_a16.bat` (Windows) or `bash flash_a16.sh` (Linux/macOS), or manually:
+  1. **VBMeta must be enabled** (`Flags: 0`) — do not flash a disabled `vbmeta`.
+  2. Reboot into Fastboot mode (`adb reboot bootloader`, or hold `Power + Volume Up` to enter Stock Recovery -> `Reboot to bootloader`; `Power + Volume Down` does not trigger fastboot on A16).
+  3. Navigate to `A16/` and run `flash_a16.bat` (Windows) or `bash flash_a16.sh` (Linux/macOS), or manually from the repo root:
      ```bash
-     fastboot flash vbmeta_a A16/vbmeta-stock-backup.img
-     fastboot flash vbmeta_b A16/vbmeta-stock-backup.img
      fastboot flash lk_a A16/lk-patched.img
      fastboot flash lk_b A16/lk-patched.img
      fastboot reboot
